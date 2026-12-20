@@ -96,7 +96,7 @@
     <div id="section-8h">
       <div class="card">
         <div class="card-header-flex">
-          <div class="card-title">朝の在庫 (L)</div>
+          <div class="card-title">朝の在庫 (kL)</div>
         </div>
 
         <div class="early-box">
@@ -164,7 +164,7 @@
 
       <div class="card">
         <div class="card-header-flex">
-          <div class="card-title">朝販売数量 (L)</div>
+          <div class="card-title">朝販売数量 (kL)</div>
         </div>
         <div class="form-group"><label>朝のハイオク</label><input type="number" step="any" id="m_sales_hiok" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>朝のレギュラー</label><input type="number" step="any" id="m_sales_reg" class="nav-input" enterkeyhint="next"></div>
@@ -220,12 +220,12 @@
     <div id="section-15h" class="hidden">
       <div class="card">
         <div class="card-header-flex">
-          <div class="card-title">本日の販売累計 (L)</div>
+          <div class="card-title">本日の販売累計 (kL)</div>
         </div>
-        <div class="form-group"><label>ハイオク (L)</label><input type="number" step="any" id="cum_hiok" class="nav-input" enterkeyhint="next"></div>
-        <div class="form-group"><label>レギュラー (L)</label><input type="number" step="any" id="cum_reg" class="nav-input" enterkeyhint="next"></div>
-        <div class="form-group"><label>軽油 (L)</label><input type="number" step="any" id="cum_keiyu" class="nav-input" enterkeyhint="next"></div>
-        <div class="form-group"><label>灯油 (L)</label><input type="number" step="any" id="cum_toyu" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>ハイオク (kL)</label><input type="number" step="any" id="cum_hiok" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>レギュラー (kL)</label><input type="number" step="any" id="cum_reg" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>軽油 (kL)</label><input type="number" step="any" id="cum_keiyu" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>灯油 (kL)</label><input type="number" step="any" id="cum_toyu" class="nav-input" enterkeyhint="next"></div>
         <div style="margin-top: 8px;">
           <label style="font-size: 0.85rem; font-weight: 600;">その他手打ち (コーティングなど)</label>
           <input type="text" class="full-width-input nav-input" placeholder="例：キーパー" id="other_manual" enterkeyhint="next">
@@ -234,7 +234,7 @@
 
       <div class="card">
         <div class="card-header-flex">
-          <div class="card-title">15時在庫 (L)</div>
+          <div class="card-title">15時在庫 (kL)</div>
         </div>
         <div class="form-group"><label>在庫ハイオク</label><input type="number" step="any" id="stock15_hiok" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>在庫レギュラー</label><input type="number" step="any" id="stock15_reg" class="nav-input" enterkeyhint="next"></div>
@@ -322,7 +322,7 @@
         const val = parseFloat(document.getElementById(earlyId).value) || 0;
         const todayInput = document.getElementById(todayId);
         if (val > 0) {
-          todayInput.value = (val / 1000).toFixed(1);
+          todayInput.value = Math.round(val * 10) / 10;
         }
       };
 
@@ -478,7 +478,7 @@
 
     function toKlFormatted(lVal) {
       const val = parseFloat(lVal) || 0;
-      return (Math.round(val / 100) / 10).toFixed(1);
+      return (Math.round(val * 10) / 10).toFixed(1);
     }
 
     const fmt = (id) => {
@@ -535,8 +535,8 @@
 
       const totalGasL = (parseFloat(v('cum_hiok')) || 0) + (parseFloat(v('cum_reg')) || 0);
 
-      // シートへはL単位を正確に保ったkL（小数第3位）で送る ※LINE表示は小数第1位
-      const kl3 = (lVal) => Math.round(parseFloat(lVal) || 0) / 1000;
+      // シートへは入力したkLの値を送る ※LINE表示は小数第1位
+      const kl3 = (klVal) => Math.round((parseFloat(klVal) || 0) * 1000) / 1000;
 
       const payload = {
         storeName: storeName,
@@ -570,7 +570,7 @@
       const lorryText = lorryParts.length > 0 ? lorryParts.join(" / ") : "なし";
 
       const memoPart = (rawMemo !== "" && rawMemo !== "0") ? `\n\nメモ：\n${rawMemo}` : "";
-      const totalGasKlFormatted = (Math.round(totalGasL / 100) / 10).toFixed(1);
+      const totalGasKlFormatted = (Math.round(totalGasL * 10) / 10).toFixed(1);
 
       let salesText = `ガソリン・・・：${totalGasKlFormatted}
 軽油・・・・・：${toKlFormatted(v('cum_keiyu'))}
