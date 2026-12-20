@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>⛽️高木SS</title>
+  <link rel="apple-touch-icon" href="https://kawauso8383-rgb.github.io/icon/icon.png.jpg?v=5">
+  <style>
+    :root {
+      --primary-color: #10b981;
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --border-color: #e5e7eb;
+      --read-only-bg: #f0f0f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); padding: 16px 12px 40px 12px; max-width: 480px; margin: 0 auto; }
+    
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .header h1 { font-size: 1.25rem; font-weight: 700; }
+    .reload-btn { padding: 6px 14px; background-color: #ffffff; border: 1px solid #10b981; border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: #10b981; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .reload-btn:active { background-color: #10b981; color: white; }
+
+    .tab-container { display: flex; background-color: #e5e7eb; padding: 4px; border-radius: 14px; margin-bottom: 16px; gap: 2px; }
+    .tab-button { flex: 1; padding: 10px 0; border: none; background: none; font-size: 0.85rem; font-weight: 700; color: #6b7280; border-radius: 10px; cursor: pointer; }
+    .tab-button.active { background-color: #ffffff; color: var(--primary-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    
+    .card { background-color: var(--card-bg); border-radius: 16px; padding: 18px 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card-header-flex { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid var(--primary-color); padding-bottom: 6px; margin-bottom: 12px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: #111827; }
+    
+    .edit-toggle-btn { padding: 3px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid #d1d5db; background-color: #f9fafb; color: var(--text-sub); cursor: pointer; }
+    .edit-toggle-btn.active { background-color: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    .card-subtext { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px; }
+    
+    .form-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .form-group label { font-weight: 600; font-size: 0.95rem; color: #1f2937; }
+    
+    input, select, textarea { font-size: 16px !important; }
+    
+    .form-group input, .form-group select { width: 140px; height: 42px; background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 10px; padding: 0 12px; font-weight: 500; text-align: right; outline: none; -webkit-appearance: none; -moz-appearance: textfield; }
+    .form-group input::-webkit-outer-spin-button, .form-group input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .form-group input.readonly { background-color: var(--read-only-bg); border-color: #e5e7eb; color: #111827; font-weight: 700; }
+    
+    .full-width-select, .full-width-input, .full-width-textarea { width: 100%; height: 44px; background-color: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0 12px; font-weight: 500; color: #1f2937; outline: none; margin-top: 6px; }
+    .full-width-textarea { height: 70px; padding: 10px 12px; resize: none; }
+    
+    .lorry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .lorry-item { display: flex; align-items: center; justify-content: space-between; }
+    .lorry-item label { font-size: 0.85rem; font-weight: 600; }
+    .lorry-item input { width: 70px; height: 40px; border-radius: 8px; border: 1px solid #d1d5db; text-align: center; }
+    
+    .submit-btn { width: 100%; padding: 16px; background-color: #06c755; color: white; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 6px -1px rgba(6, 199, 85, 0.3); }
+    .submit-btn:disabled { background-color: #9ca3af; box-shadow: none; cursor: not-allowed; }
+    
+    .early-box { background-color: #eff6ff; border: 1.5px solid #3b82f6; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .early-title { font-size: 0.9rem; font-weight: 700; color: #1e40af; margin-bottom: 8px; text-align: center; }
+    .early-btn-group { display: flex; gap: 8px; }
+    .early-btn { flex: 1; padding: 10px 0; border: 1.5px solid #cbd5e1; background-color: #ffffff; border-radius: 8px; font-weight: 700; font-size: 0.9rem; color: #475569; cursor: pointer; }
+    .early-btn.selected-no { background-color: #10b981; border-color: #10b981; color: white; }
+    .early-btn.selected-yes { background-color: #ef4444; border-color: #ef4444; color: white; }
+    .early-field { width: 70px !important; border-color: #f87171 !important; background-color: #fff1f2 !important; }
+
+    .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; flex-direction: column; color: white; font-weight: bold; z-index: 1000; }
+    .spinner { border: 4px solid rgba(255, 255, 255, 0.3); border-top: 4px solid #ffffff; border-radius: 50%; width: 36px; height: 36px; animation: spin 1s linear infinite; margin-bottom: 12px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>⛽️ SS業務報告アプリ</h1>
+    <button type="button" class="reload-btn" id="reloadBtn" onclick="loadLatestData()">🔄 最新に更新</button>
+  </div>
+
+  <div class="tab-container">
+    <button class="tab-button active" id="tab-8h" type="button" onclick="switchTab('8h')">☀️ 8時報告</button>
+    <button class="tab-button" id="tab-15h" type="button" onclick="switchTab('15h')">🌙 15時報告</button>
+  </div>
+
+  <div class="card" style="padding: 12px 16px;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label>対象店舗</label>
+      <select class="form-group input" style="width: 160px; text-align: center; background-color: #f3f4f6;" disabled>
+        <option id="store-label">高木SS</option>
+      </select>
+    </div>
+  </div>
+
+  <form id="reportForm">
+    <!-- ☀️ 8時報告用 -->
+    <div id="section-8h">
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title">朝の在庫 (L)</div>
+        </div>
+
+        <div class="early-box">
+          <div class="early-title">🚨 早朝（5時等）のローリー入庫はありましたか？</div>
+          <div class="early-btn-group">
+            <button type="button" class="early-btn" id="btn-early-no" onclick="setEarlyLorry(false)">入庫なし（通常）</button>
+            <button type="button" class="early-btn" id="btn-early-yes" onclick="setEarlyLorry(true)">⚠️ 入庫あり</button>
+          </div>
+        </div>
+
+        <div id="stock-inputs-container" class="hidden">
+          <div id="early-alert-box" class="hidden" style="background:#fee2e2; border-radius:8px; padding:8px 10px; margin-bottom:12px; font-size:0.8rem; color:#991b1b; font-weight:700;">
+            ※メーターの在庫値と入庫数量を両方入力してください。入庫分を自動で差し引いて報告します。
+          </div>
+
+          <!-- ハイオク -->
+          <div class="form-group">
+            <label>ハイオク</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="stock_hiok" class="nav-input">
+              <input type="number" step="any" id="early_lorry_h" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
+            </div>
+          </div>
+
+          <!-- レギュラー -->
+          <div class="form-group">
+            <label>レギュラー</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="stock_reg" class="nav-input">
+              <input type="number" step="any" id="early_lorry_r" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
+            </div>
+          </div>
+
+          <!-- 軽油 -->
+          <div class="form-group">
+            <label>軽油</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="stock_keiyu" class="nav-input">
+              <input type="number" step="any" id="early_lorry_d" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
+            </div>
+          </div>
+
+          <!-- 灯油 -->
+          <div class="form-group">
+            <label>灯油</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="stock_toyu" class="nav-input">
+              <input type="number" step="any" id="early_lorry_k" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title">前日販売数量 (自動読み込み)</div>
+          <button type="button" class="edit-toggle-btn" id="btn-edit-prev" onclick="toggleEditMode('prev')">✏️ 手動編集</button>
+        </div>
+        <div class="card-subtext">※最新データ集約シートから自動取得されています</div>
+        <div class="form-group"><label>昨日ハイオク</label><input type="number" step="any" class="readonly prev-field" id="prev_hiok" readonly value="0.0"></div>
+        <div class="form-group"><label>昨日レギュラー</label><input type="number" step="any" class="readonly prev-field" id="prev_reg" readonly value="0.0"></div>
+        <div class="form-group"><label>昨日軽油</label><input type="number" step="any" class="readonly prev-field" id="prev_keiyu" readonly value="0.0"></div>
+        <div class="form-group"><label>昨日灯油</label><input type="number" step="any" class="readonly prev-field" id="prev_toyu" readonly value="0.0"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title">朝販売数量 (L)</div>
+        </div>
+        <div class="form-group"><label>朝のハイオク</label><input type="number" step="any" id="m_sales_hiok" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>朝のレギュラー</label><input type="number" step="any" id="m_sales_reg" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>朝の軽油</label><input type="number" step="any" id="m_sales_keiyu" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>朝の灯油</label><input type="number" step="any" id="m_sales_toyu" class="nav-input" enterkeyhint="next"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="border-bottom: 2.5px solid var(--primary-color); padding-bottom: 6px; margin-bottom: 12px;">本日入荷予定 (kL)</div>
+        <div class="form-group">
+          <label>ハイオク</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_h" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_h_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>レギュラー</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_r" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_r_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>軽油</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_d" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_d_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>灯油</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_k" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_k_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">本日の入庫状況プルダウン</label>
+          <select class="full-width-select nav-input" id="today_lorry_status" onchange="toggleLorryInput('today')">
+            <option value="本日のローリー入庫問題ありません。">本日のローリー入庫問題ありません。</option>
+            <option value="manual">手打ち入力 (プルダウン以外)</option>
+          </select>
+          <div id="today_lorry_manual_box" class="hidden" style="margin-top: 8px;">
+            <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-sub);">入庫状況 (自由入力)</label>
+            <input type="text" class="full-width-input nav-input" id="today_lorry_manual" placeholder="例：本日のローリー入庫1時間遅れあり">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🌙 15時報告 -->
+    <div id="section-15h" class="hidden">
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title">本日の販売累計 (L)</div>
+        </div>
+        <div class="form-group"><label>ハイオク (L)</label><input type="number" step="any" id="cum_hiok" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>レギュラー (L)</label><input type="number" step="any" id="cum_reg" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>軽油 (L)</label><input type="number" step="any" id="cum_keiyu" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>灯油 (L)</label><input type="number" step="any" id="cum_toyu" class="nav-input" enterkeyhint="next"></div>
+        <div style="margin-top: 8px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">その他手打ち (コーティングなど)</label>
+          <input type="text" class="full-width-input nav-input" placeholder="例：キーパー" id="other_manual" enterkeyhint="next">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title">15時在庫 (L)</div>
+        </div>
+        <div class="form-group"><label>在庫ハイオク</label><input type="number" step="any" id="stock15_hiok" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>在庫レギュラー</label><input type="number" step="any" id="stock15_reg" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>在庫軽油</label><input type="number" step="any" id="stock15_keiyu" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>在庫灯油</label><input type="number" step="any" id="stock15_toyu" class="nav-input" enterkeyhint="next"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="border-bottom: 2.5px solid var(--primary-color); padding-bottom: 6px; margin-bottom: 12px;">明日のローリー予定 (kL)</div>
+        <div class="lorry-grid">
+          <div class="lorry-item"><label>H (ハイオク)</label><input type="number" step="any" id="lorry_h" class="nav-input" enterkeyhint="next"></div>
+          <div class="lorry-item"><label>R (レギュラー)</label><input type="number" step="any" id="lorry_r" class="nav-input" enterkeyhint="next"></div>
+          <div class="lorry-item"><label>D (軽油)</label><input type="number" step="any" id="lorry_d" class="nav-input" enterkeyhint="next"></div>
+          <div class="lorry-item"><label>K (灯油)</label><input type="number" step="any" id="lorry_k" class="nav-input" enterkeyhint="next"></div>
+        </div>
+        <div style="margin-top: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">明日の入庫状況プルダウン</label>
+          <select class="full-width-select nav-input" id="tom_lorry_status" onchange="toggleLorryInput('tom')">
+            <option value="明日のローリー入庫問題ありません。">明日のローリー入庫問題ありません。</option>
+            <option value="manual">手打ち入力 (プルダウン以外)</option>
+          </select>
+          <div id="tom_lorry_manual_box" class="hidden" style="margin-top: 8px;">
+            <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-sub);">明日の入庫状況 (自由入力)</label>
+            <input type="text" class="full-width-input nav-input" id="tom_lorry_manual" placeholder="例：明日ローリー遅延予定あり">
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">特記事項・連絡メモ (自由記述)</label>
+          <textarea class="full-width-textarea nav-input" id="memo" placeholder="レギュラーが満タンを超えるため...など"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">💬 LINEを開いて送信する</button>
+  </form>
+
+  <div class="overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText">スプレッドシートへ書き込み中...</div>
+  </div>
+
+  <script>
+    // ★高木SS専用のGASウェブアプリURL
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbw8n2-EQe-Z0rmX-sXJRbPMIYMbq_FHAarUnXvgaVrWglGtloPxxjlaJLcL9VY6rngR/exec";
+
+    let currentTab = '8h';
+    let loadTimer = null;
+    let earlyLorryMode = null;
+
+    function setEarlyLorry(hasEarly) {
+      earlyLorryMode = hasEarly;
+      const btnNo = document.getElementById("btn-early-no");
+      const btnYes = document.getElementById("btn-early-yes");
+      const container = document.getElementById("stock-inputs-container");
+      const alertBox = document.getElementById("early-alert-box");
+      const earlyFields = document.querySelectorAll(".early-field");
+
+      container.classList.remove("hidden");
+
+      if (hasEarly) {
+        btnYes.classList.add("selected-yes");
+        btnNo.classList.remove("selected-no");
+        alertBox.classList.remove("hidden");
+        earlyFields.forEach(f => f.classList.remove("hidden"));
+      } else {
+        btnNo.classList.add("selected-no");
+        btnYes.classList.remove("selected-yes");
+        alertBox.classList.add("hidden");
+        earlyFields.forEach(f => {
+          f.classList.add("hidden");
+          f.value = "";
+        });
+        ["h", "r", "d", "k"].forEach(type => {
+          document.getElementById(`today_lorry_${type}_status`).value = "OK";
+        });
+      }
+      syncLorryValues();
+      refreshNavInputs();
+    }
+
+    function syncLorryValues() {
+      if (!earlyLorryMode) return;
+
+      const syncSingle = (earlyId, todayId) => {
+        const val = parseFloat(document.getElementById(earlyId).value) || 0;
+        const todayInput = document.getElementById(todayId);
+        if (val > 0) {
+          todayInput.value = (val / 1000).toFixed(1);
+        }
+      };
+
+      syncSingle("early_lorry_h", "today_lorry_h");
+      syncSingle("early_lorry_r", "today_lorry_r");
+      syncSingle("early_lorry_d", "today_lorry_d");
+      syncSingle("early_lorry_k", "today_lorry_k");
+    }
+
+    function toggleEditMode(type) {
+      const btn = document.getElementById(`btn-edit-${type}`);
+      const fields = document.querySelectorAll(`.${type}-field`);
+      const isCurrentlyReadonly = fields[0].hasAttribute("readonly");
+
+      if (isCurrentlyReadonly) {
+        fields.forEach(f => {
+          f.removeAttribute("readonly");
+          f.classList.remove("readonly");
+        });
+        btn.textContent = "🔒 自動に戻す";
+        btn.classList.add("active");
+      } else {
+        fields.forEach(f => {
+          f.setAttribute("readonly", true);
+          f.classList.add("readonly");
+        });
+        btn.textContent = "✏️ 手動編集";
+        btn.classList.remove("active");
+        loadLatestData();
+      }
+      refreshNavInputs();
+    }
+
+    function toggleLorryInput(type) {
+      if (type === 'today') {
+        const sel = document.getElementById("today_lorry_status").value;
+        document.getElementById("today_lorry_manual_box").classList.toggle("hidden", sel !== "manual");
+      } else {
+        const sel = document.getElementById("tom_lorry_status").value;
+        document.getElementById("tom_lorry_manual_box").classList.toggle("hidden", sel !== "manual");
+      }
+      refreshNavInputs();
+    }
+
+    window.setPrevData = function(res) {
+      if (loadTimer) clearTimeout(loadTimer);
+      const btn = document.getElementById("reloadBtn");
+      if (btn) btn.textContent = "🔄 最新に更新";
+
+      if (!res) return;
+      if (res.prev) {
+        document.getElementById("prev_hiok").value = (parseFloat(res.prev.hiok) || 0).toFixed(1);
+        document.getElementById("prev_reg").value = (parseFloat(res.prev.reg) || 0).toFixed(1);
+        document.getElementById("prev_keiyu").value = (parseFloat(res.prev.keiyu) || 0).toFixed(1);
+        document.getElementById("prev_toyu").value = (parseFloat(res.prev.toyu) || 0).toFixed(1);
+      }
+    };
+
+    function loadLatestData() {
+      if (GAS_URL.includes("YOUR_GAS_SCRIPT_ID")) return;
+      const btn = document.getElementById("reloadBtn");
+      if (btn) btn.textContent = "⌛️ 読込中...";
+
+      const oldScript = document.getElementById("jsonp-data-script");
+      if (oldScript) oldScript.remove();
+
+      if (loadTimer) clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => {
+        if (btn && btn.textContent === "⌛️ 読込中...") btn.textContent = "🔄 再試行";
+      }, 4000);
+
+      const script = document.createElement("script");
+      script.id = "jsonp-data-script";
+      const sep = GAS_URL.includes("?") ? "&" : "?";
+      script.src = GAS_URL + sep + "callback=setPrevData&_t=" + Date.now();
+      script.onerror = function() { if (btn) btn.textContent = "🔄 再試行"; };
+      document.body.appendChild(script);
+    }
+
+    let activeInputs = [];
+    function refreshNavInputs() {
+      activeInputs = Array.from(document.querySelectorAll('input:not([readonly]), select, textarea'))
+        .filter(el => el.offsetWidth > 0 && el.offsetHeight > 0);
+    }
+
+    // ★高木SS用エンター縦移動制御
+    document.getElementById("reportForm").addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
+        e.preventDefault();
+
+        // 早朝入庫欄：ハイオク ➔ レギュラー ➔ 軽油 ➔ 灯油 ➔ 朝のハイオクへ直行
+        const earlyOrder = [
+          "early_lorry_h",
+          "early_lorry_r",
+          "early_lorry_d",
+          "early_lorry_k"
+        ];
+        const earlyIdx = earlyOrder.indexOf(e.target.id);
+        if (earlyIdx > -1) {
+          if (earlyIdx < earlyOrder.length - 1) {
+            const nextEl = document.getElementById(earlyOrder[earlyIdx + 1]);
+            if (nextEl) { nextEl.focus(); return; }
+          } else {
+            const nextEl = document.getElementById("m_sales_hiok");
+            if (nextEl) { nextEl.focus(); return; }
+          }
+        }
+
+        // メーター在庫欄：ハイオク ➔ レギュラー ➔ 軽油 ➔ 灯油 ➔ 朝のハイオクへ直行
+        const stockOrder = [
+          "stock_hiok",
+          "stock_reg",
+          "stock_keiyu",
+          "stock_toyu"
+        ];
+        const stockIdx = stockOrder.indexOf(e.target.id);
+        if (stockIdx > -1) {
+          if (stockIdx < stockOrder.length - 1) {
+            const nextEl = document.getElementById(stockOrder[stockIdx + 1]);
+            if (nextEl) { nextEl.focus(); return; }
+          } else {
+            const nextEl = document.getElementById("m_sales_hiok");
+            if (nextEl) { nextEl.focus(); return; }
+          }
+        }
+
+        // 通常移動
+        refreshNavInputs();
+        const idx = activeInputs.indexOf(e.target);
+        if (idx > -1 && idx < activeInputs.length - 1) {
+          activeInputs[idx + 1].focus();
+        } else {
+          e.target.blur();
+        }
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", function() {
+      refreshNavInputs();
+      loadLatestData();
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tab-8h").classList.toggle("active", tab === '8h');
+      document.getElementById("tab-15h").classList.toggle("active", tab === '15h');
+
+      document.getElementById("section-8h").classList.toggle("hidden", tab !== '8h');
+      document.getElementById("section-15h").classList.toggle("hidden", tab === '8h');
+
+      setTimeout(refreshNavInputs, 50);
+    }
+
+    function toKlFormatted(lVal) {
+      const val = parseFloat(lVal) || 0;
+      return (Math.round(val / 100) / 10).toFixed(1);
+    }
+
+    const fmt = (id) => {
+      const val = parseFloat(v(id));
+      return isNaN(val) ? "0.0" : (Math.round(val * 10) / 10).toString();
+    };
+
+    document.getElementById("reportForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      if (currentTab === '8h' && earlyLorryMode === null) {
+        alert("⚠️ 早朝ローリー入庫の「あり」「なし」を選択してください。");
+        return;
+      }
+
+      const overlay = document.getElementById("loadingOverlay");
+      const loadingText = document.getElementById("loadingText");
+      const submitBtn = document.getElementById("submitBtn");
+
+      const reportTypeName = currentTab === '8h' ? "8時報告" : "15時報告";
+
+      const storeName = document.getElementById("store-label").textContent;
+
+      const prevHiok = (parseFloat(document.getElementById("prev_hiok").value) || 0).toFixed(1);
+      const prevReg = (parseFloat(document.getElementById("prev_reg").value) || 0).toFixed(1);
+      const prevKeiyu = (parseFloat(document.getElementById("prev_keiyu").value) || 0).toFixed(1);
+      const prevToyu = (parseFloat(document.getElementById("prev_toyu").value) || 0).toFixed(1);
+
+      const rawOther = document.getElementById("other_manual").value.trim();
+      const rawMemo = document.getElementById("memo").value.trim();
+
+      const todayLorrySel = document.getElementById("today_lorry_status").value;
+      const todayLorryVal = todayLorrySel === 'manual' ? (document.getElementById("today_lorry_manual").value.trim() || "本日のローリー入庫問題ありません。") : todayLorrySel;
+
+      const tomLorrySel = document.getElementById("tom_lorry_status").value;
+      const tomLorryVal = tomLorrySel === 'manual' ? (document.getElementById("tom_lorry_manual").value.trim() || "明日のローリー入庫問題ありません。") : tomLorrySel;
+
+      const earlyH = parseFloat(v('early_lorry_h')) || 0;
+      const earlyR = parseFloat(v('early_lorry_r')) || 0;
+      const earlyD = parseFloat(v('early_lorry_d')) || 0;
+      const earlyK = parseFloat(v('early_lorry_k')) || 0;
+
+      const finalStockHiokL = Math.max(0, (parseFloat(v('stock_hiok')) || 0) - earlyH);
+      const finalStockRegL = Math.max(0, (parseFloat(v('stock_reg')) || 0) - earlyR);
+      const finalStockKeiyuL = Math.max(0, (parseFloat(v('stock_keiyu')) || 0) - earlyD);
+      const finalStockToyuL = Math.max(0, (parseFloat(v('stock_toyu')) || 0) - earlyK);
+
+      let todayLorryDetailParts = [];
+      if (v('today_lorry_h') !== '0') todayLorryDetailParts.push(`ハイオク・：${fmt('today_lorry_h')}k(${document.getElementById('today_lorry_h_status').value})`);
+      if (v('today_lorry_r') !== '0') todayLorryDetailParts.push(`レギュラー：${fmt('today_lorry_r')}k(${document.getElementById('today_lorry_r_status').value})`);
+      if (v('today_lorry_d') !== '0') todayLorryDetailParts.push(`軽油・・・：${fmt('today_lorry_d')}k(${document.getElementById('today_lorry_d_status').value})`);
+      if (v('today_lorry_k') !== '0') todayLorryDetailParts.push(`灯油・・・：${fmt('today_lorry_k')}k(${document.getElementById('today_lorry_k_status').value})`);
+      const todayLorryDetailText = todayLorryDetailParts.length > 0 ? todayLorryDetailParts.join("\n") : "";
+
+      const totalGasL = (parseFloat(v('cum_hiok')) || 0) + (parseFloat(v('cum_reg')) || 0);
+
+      // シートへはL単位を正確に保ったkL（小数第3位）で送る ※LINE表示は小数第1位
+      const kl3 = (lVal) => Math.round(parseFloat(lVal) || 0) / 1000;
+
+      const payload = {
+        storeName: storeName,
+        reportType: reportTypeName,
+        stock_hiok: kl3(finalStockHiokL),
+        stock_reg: kl3(finalStockRegL),
+        stock_keiyu: kl3(finalStockKeiyuL),
+        stock_toyu: kl3(finalStockToyuL),
+        m_sales_hiok: kl3(v('m_sales_hiok')), m_sales_reg: kl3(v('m_sales_reg')), m_sales_keiyu: kl3(v('m_sales_keiyu')), m_sales_toyu: kl3(v('m_sales_toyu')),
+        today_lorry_detail: todayLorryDetailText,
+        today_lorry_status: todayLorryVal,
+        prev_hiok: prevHiok, prev_reg: prevReg, prev_keiyu: prevKeiyu, prev_toyu: prevToyu,
+        cum_hiok: kl3(v('cum_hiok')), cum_reg: kl3(v('cum_reg')), cum_keiyu: kl3(v('cum_keiyu')), cum_toyu: kl3(v('cum_toyu')),
+        other_manual: rawOther,
+        stock15_hiok: kl3(v('stock15_hiok')),
+        stock15_reg: kl3(v('stock15_reg')),
+        stock15_keiyu: kl3(v('stock15_keiyu')),
+        stock15_toyu: kl3(v('stock15_toyu')),
+        lorry_h: parseFloat(v('lorry_h')) || 0,
+        lorry_r: parseFloat(v('lorry_r')) || 0,
+        lorry_d: parseFloat(v('lorry_d')) || 0,
+        lorry_k: parseFloat(v('lorry_k')) || 0,
+        tom_lorry_status: tomLorryVal, memo: rawMemo
+      };
+
+      let lorryParts = [];
+      if (v('lorry_h') !== '0') lorryParts.push(`H ${v('lorry_h')}k`);
+      if (v('lorry_r') !== '0') lorryParts.push(`R ${v('lorry_r')}k`);
+      if (v('lorry_d') !== '0') lorryParts.push(`D ${v('lorry_d')}k`);
+      if (v('lorry_k') !== '0') lorryParts.push(`K ${v('lorry_k')}k`);
+      const lorryText = lorryParts.length > 0 ? lorryParts.join(" / ") : "なし";
+
+      const memoPart = (rawMemo !== "" && rawMemo !== "0") ? `\n\nメモ：\n${rawMemo}` : "";
+      const totalGasKlFormatted = (Math.round(totalGasL / 100) / 10).toFixed(1);
+
+      let salesText = `ガソリン・・・：${totalGasKlFormatted}
+軽油・・・・・：${toKlFormatted(v('cum_keiyu'))}
+灯油・・・・・：${toKlFormatted(v('cum_toyu'))}`;
+
+      if (rawOther !== "" && rawOther !== "0") salesText += `\n${rawOther}`;
+
+      const stockText = `在庫ハイオク・：${toKlFormatted(v('stock15_hiok'))}
+在庫レギュラー：${toKlFormatted(v('stock15_reg'))}
+在庫軽油・・・：${toKlFormatted(v('stock15_keiyu'))}
+在庫灯油・・・：${toKlFormatted(v('stock15_toyu'))}`;
+
+      let lineText = "";
+      if (currentTab === '8h') {
+        const todayLorryBlock = todayLorryDetailText !== "" ? `\n本日入荷予定：\n${todayLorryDetailText}\n` : "\n";
+        lineText = 
+`${storeName}
+
+在庫ハイオク・：${toKlFormatted(finalStockHiokL)}
+在庫レギュラー：${toKlFormatted(finalStockRegL)}
+在庫軽油・・・：${toKlFormatted(finalStockKeiyuL)}
+在庫灯油・・・：${toKlFormatted(finalStockToyuL)}
+
+昨日ハイオク・：${prevHiok}
+昨日レギュラー：${prevReg}
+昨日軽油・・・：${prevKeiyu}
+昨日灯油・・・：${prevToyu}
+
+朝のハイオク・：${toKlFormatted(v('m_sales_hiok'))}
+朝のレギュラー：${toKlFormatted(v('m_sales_reg'))}
+朝の軽油・・・：${toKlFormatted(v('m_sales_keiyu'))}
+朝の灯油・・・：${toKlFormatted(v('m_sales_toyu'))}
+${todayLorryBlock}${todayLorryVal}`;
+
+      } else {
+        lineText = `${storeName}\n\n${salesText}\n\n${stockText}\n\n明日のローリー\n${lorryText}\n\n${tomLorryVal}${memoPart}`;
+
+      }
+
+      // GAS URL未設定の間はスプレッドシート書き込みをせずLINEだけ開く
+      if (GAS_URL.includes("YOUR_GAS_SCRIPT_ID")) {
+        alert("⚠️ GAS URLが未設定のため、スプレッドシートへは書き込みません。LINEのみ開きます。");
+        window.location.href = "line://msg/text/" + encodeURIComponent(lineText);
+        return;
+      }
+
+      overlay.style.display = "flex";
+      loadingText.textContent = "スプレッドシートへ書き込み中...";
+      submitBtn.disabled = true;
+
+      fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        overlay.style.display = "none";
+        submitBtn.disabled = false;
+
+        document.getElementById("reportForm").reset();
+        document.getElementById("today_lorry_manual_box").classList.add("hidden");
+        document.getElementById("tom_lorry_manual_box").classList.add("hidden");
+        setEarlyLorry(false);
+        loadLatestData();
+        window.location.href = "line://msg/text/" + encodeURIComponent(lineText);
+      })
+      .catch(err => {
+        overlay.style.display = "none";
+        submitBtn.disabled = false;
+        alert("送信失敗: 電波状況を確認してください。");
+      });
+    });
+
+    function v(id) {
+      const el = document.getElementById(id);
+      return el ? (el.value || '0') : '0';
+    }
+  </script>
+</body>
+</html>
