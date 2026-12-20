@@ -582,6 +582,11 @@
         stock_toyu: kl3(finalStockToyuL),
         m_sales_hiok: kl3(v('m_sales_hiok')), m_sales_reg: kl3(v('m_sales_reg')), m_sales_keiyu: kl3(v('m_sales_keiyu')), m_sales_toyu: kl3(v('m_sales_toyu')),
         today_lorry_detail: todayLorryDetailText,
+        today_lorry_h: kl3(v('today_lorry_h')), today_lorry_r: kl3(v('today_lorry_r')),
+        today_lorry_d: kl3(v('today_lorry_d')), today_lorry_k: kl3(v('today_lorry_k')),
+        today_lorry_delay: [["h","H"],["r","R"],["d","D"],["k","K"]]
+          .filter(([t]) => document.getElementById(`today_lorry_${t}_status`).value === "遅延" && v(`today_lorry_${t}`) !== '0')
+          .map(([, n]) => n + "遅延").join(" "),
         today_lorry_status: todayLorryVal,
         prev_hiok: prevHiok, prev_reg: prevReg, prev_keiyu: prevKeiyu, prev_toyu: prevToyu,
         cum_hiok: kl3(v('cum_hiok')), cum_reg: kl3(v('cum_reg')), cum_keiyu: kl3(v('cum_keiyu')), cum_toyu: kl3(v('cum_toyu')),
