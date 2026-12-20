@@ -91,7 +91,7 @@
     </div>
   </div>
 
-  <form id="reportForm">
+  <form id="reportForm" autocomplete="off">
     <!-- ☀️ 8時報告用 -->
     <div id="section-8h">
       <div class="card">
@@ -631,11 +631,10 @@ ${todayLorryBlock}${todayLorryVal}`;
         overlay.style.display = "none";
         submitBtn.disabled = false;
 
-        document.getElementById("reportForm").reset();
-        document.getElementById("today_lorry_manual_box").classList.add("hidden");
-        document.getElementById("tom_lorry_manual_box").classList.add("hidden");
-        setEarlyLorry(false);
+        clearAllInputs();
         loadLatestData();
+        // LINEから戻った時にSafariが入力を復元しても消せるよう印を残す
+        try { sessionStorage.setItem("takagi_sent", String(Date.now())); } catch (e) {}
         window.location.href = "line://msg/text/" + encodeURIComponent(lineText);
       })
       .catch(err => {
@@ -643,6 +642,35 @@ ${todayLorryBlock}${todayLorryVal}`;
         submitBtn.disabled = false;
         alert("送信失敗: 電波状況を確認してください。");
       });
+    });
+
+    // 送信後に入力欄をすべて空にする（前日販売数量の自動欄は残す）
+    function clearAllInputs() {
+      if (document.activeElement) document.activeElement.blur();
+      const form = document.getElementById("reportForm");
+      form.reset();
+      form.querySelectorAll('input:not([readonly]), textarea').forEach(el => { el.value = ""; });
+      form.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
+      document.getElementById("today_lorry_manual_box").classList.add("hidden");
+      document.getElementById("tom_lorry_manual_box").classList.add("hidden");
+      setEarlyLorry(false);
+    }
+
+    // LINEから戻った時：送信済みなら入力欄をもう一度空にする
+    function clearIfSent() {
+      let sent = null;
+      try { sent = sessionStorage.getItem("takagi_sent"); } catch (e) {}
+      if (sent) {
+        try { sessionStorage.removeItem("takagi_sent"); } catch (e) {}
+        // 送信から10分以内に戻った時だけ消す（入力途中のデータを消さないため）
+        if (Date.now() - Number(sent) > 10 * 60 * 1000) return;
+        clearAllInputs();
+        loadLatestData();
+      }
+    }
+    window.addEventListener("pageshow", clearIfSent);
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") clearIfSent();
     });
 
     function v(id) {
