@@ -254,7 +254,7 @@
 
         <div class="card">
           <div class="card-title" style="border-bottom: 2.5px solid var(--primary-color); padding-bottom: 6px; margin-bottom: 12px;">去年の累計 (kL)</div>
-          <div class="card-subtext">※去年の同じ時期の累計を手打ちしてください</div>
+          <div class="card-subtext">※シートの「月末累計」から去年の同じ月の数字が自動で入ります（直すこともできます）</div>
           <div class="form-group"><label>ガソリン</label><input type="number" step="any" id="ly_gas" class="nav-input" enterkeyhint="next"></div>
           <div class="form-group"><label>軽油</label><input type="number" step="any" id="ly_keiyu" class="nav-input" enterkeyhint="next"></div>
           <div class="form-group"><label>灯油</label><input type="number" step="any" id="ly_toyu" class="nav-input" enterkeyhint="next"></div>
@@ -392,6 +392,11 @@
       if (btn) btn.textContent = "🔄 最新に更新";
 
       if (!res) return;
+      if (res.lastYear) {
+        document.getElementById("ly_gas").value = res.lastYear.gas;
+        document.getElementById("ly_keiyu").value = res.lastYear.keiyu;
+        document.getElementById("ly_toyu").value = res.lastYear.toyu;
+      }
       if (res.prev) {
         document.getElementById("prev_hiok").value = (parseFloat(res.prev.hiok) || 0).toFixed(1);
         document.getElementById("prev_reg").value = (parseFloat(res.prev.reg) || 0).toFixed(1);
@@ -523,9 +528,9 @@
       const reportTypeName = currentTab === '8h' ? "8時報告" : (currentTab === 'month' ? "15時月末報告" : "15時報告");
 
       if (currentTab === 'month') {
-        const monthIds = ["ty_gas", "ty_keiyu", "ty_toyu", "ly_gas", "ly_keiyu", "ly_toyu"];
+        const monthIds = ["ty_gas", "ty_keiyu", "ty_toyu"];
         if (monthIds.some(id => document.getElementById(id).value.trim() === "")) {
-          alert("⚠️ 今年の累計・去年の累計をすべて入力してください。");
+          alert("⚠️ 今年の累計をすべて入力してください。");
           return;
         }
       }
@@ -641,8 +646,8 @@ ${todayLorryBlock}${todayLorryVal}`;
         lineText = `${storeName}\n\n${salesText}\n\n${stockText}\n\n明日のローリー\n${lorryText}\n\n${tomLorryVal}${memoPart}`;
 
       } else {
-        const tyText = `今年の累計\nガソリン・・：${toKlFormatted(v('ty_gas'))}\n軽油・・・・：${toKlFormatted(v('ty_keiyu'))}\n灯油・・・・：${toKlFormatted(v('ty_toyu'))}`;
-        const lyText = `去年の累計\nガソリン・・：${toKlFormatted(v('ly_gas'))}\n軽油・・・・：${toKlFormatted(v('ly_keiyu'))}\n灯油・・・・：${toKlFormatted(v('ly_toyu'))}`;
+        const tyText = `今年の累計\nガソリン・・・：${toKlFormatted(v('ty_gas'))}\n軽油・・・・・：${toKlFormatted(v('ty_keiyu'))}\n灯油・・・・・：${toKlFormatted(v('ty_toyu'))}`;
+        const lyText = `去年の累計\nガソリン・・・：${toKlFormatted(v('ly_gas'))}\n軽油・・・・・：${toKlFormatted(v('ly_keiyu'))}\n灯油・・・・・：${toKlFormatted(v('ly_toyu'))}`;
         lineText = `${storeName}\n\n${salesText}\n\n${stockText}\n\n${tyText}\n\n${lyText}\n\n明日のローリー\n${lorryText}\n\n${tomLorryVal}${memoPart}`;
       }
 
